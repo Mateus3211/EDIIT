@@ -1,0 +1,13 @@
+DOWNLOADS = "downloads"
+TRANSCRIPTS = "transcripts"
+CLIPS = "clips"
+LOGS = "logs"
+EXPORTS = "exportados"
+
+MAX_CLIPS_PER_VIDEO = 3
+MIN_SHORT_SECONDS = 40
+MAX_SHORT_SECONDS = 60
+SCAN_INTERVAL_SECONDS = 5
+
+WHISPER_MODEL = "base"
+WHISPER_LANGUAGE = "Portuguese"
