@@ -1,68 +1,24 @@
-# Auto Clipper V7 - Multi-Niche Content Discovery Engine
+# Auto Clipper V7 — Descoberta e edição de vídeos curtos
 
-Plataforma de descoberta, analise e edicao automatica de conteudo para Shorts/Reels/TikTok.
+O Auto Clipper V7 é um projeto em Python para encontrar vídeos com potencial de gerar cortes e automatizar etapas da edição para Shorts, Reels e TikTok. A proposta é adaptar a busca e a seleção de trechos ao nicho e ao objetivo escolhido pelo usuário.
 
-O sistema agora inicia com um wizard inteligente e nao assume mais que o usuario quer apenas politica.
+> Os recursos descritos abaixo representam a proposta do projeto. Como não havia arquivos de código disponíveis para consulta, confira se cada recurso já está implementado antes de publicar este README.
 
-## Wizard inicial
+## Como funciona
 
-Antes de qualquer download, o programa pergunta:
+Antes de iniciar a busca, o programa apresenta um assistente de configuração. Nele, o usuário escolhe o tipo de conteúdo — como tecnologia, economia, esportes ou cinema e séries — e o objetivo do canal, como alcance, retenção ou engajamento.
 
-1. Tipo de conteudo: politica, economia, noticias, tecnologia, IA, curiosidades, motivacao, esportes, games, cinema e series ou personalizado.
-2. Objetivo: maximo alcance, maxima retencao, maximo engajamento, crescimento rapido do canal ou equilibrio geral.
+Com essas escolhas, o sistema monta um `ContentPlan` com palavras-chave, fontes, tópicos de interesse e parâmetros para avaliar vídeos e cortes. O plano é salvo em `logs/content_plan_v7.json`.
 
-A escolha gera um `ContentPlan` com:
+## Descoberta e avaliação de vídeos
 
-- palavras-chave
-- canais relevantes
-- topicos em tendencia
-- assuntos emergentes
-- fontes dinamicas
-- pesos do motor de viralidade
-- threshold semantico para cortes
+No fluxo do YouTube, o projeto usa `yt-dlp` para obter informações sobre os vídeos encontrados, como visualizações, curtidas, comentários, data de publicação, duração e dados do canal.
 
-O plano fica salvo em `logs/content_plan_v7.json`.
+Esses dados alimentam uma pontuação que considera sinais como atividade recente, engajamento e relação entre visualizações e inscritos. O filtro também pode descartar vídeos que não atendam aos critérios definidos para a estratégia selecionada. Em princípio, somente os candidatos aprovados seguem para download.
 
-## Motor de viralidade
+## Modo local para cinema e séries
 
-Para cada candidato encontrado no YouTube, o sistema coleta metadados via `yt-dlp`:
-
-- views
-- likes
-- comentarios
-- data de publicacao
-- inscritos do canal
-- duracao
-- tags
-- titulo
-
-O score calcula:
-
-- views por hora
-- likes por hora
-- comentarios por hora
-- ratio views/inscritos
-- engajamento total
-- retencao estimada
-- viral_score com pesos por estrategia
-
-## Filtro extremo
-
-O sistema rejeita automaticamente videos:
-
-- sem engajamento
-- sem comentarios
-- antigos demais
-- com aceleracao baixa
-- com baixa retencao estimada
-- fora da janela ideal de duracao
-- com status ou disponibilidade inadequados
-
-Apenas candidatos aprovados sao baixados.
-
-## Modo Cinema e Series
-
-Ao escolher `Cinema e Series`, o sistema muda para fluxo local e cria:
+Para filmes, séries, documentários ou material próprio e licenciado, o modo local organiza os arquivos do projeto nesta estrutura:
 
 ```text
 Projeto/
@@ -74,70 +30,64 @@ Projeto/
 └── Exportados/
 ```
 
-Use esse modo somente com filme, serie, documentario ou conteudo proprio/licenciado.
+A proposta desse fluxo é transcrever o material, identificar cenas e destacar trechos com características como emoção, ação, diálogos marcantes ou reviravoltas.
 
-O motor organiza o arquivo fonte, transcreve, detecta cenas e ranqueia:
+Use esse modo somente com conteúdo que você tenha direito de utilizar.
 
-- cenas impactantes
-- dialogos fortes
-- momentos emocionais
-- cenas de acao
-- plot twists
+## Pipeline de edição
 
-## Pipeline de clipping
+O fluxo de clipping combina as seguintes etapas:
 
-1. Whisper
-2. Analise semantica
-3. Deteccao de ganchos
-4. Loop Engine
-5. Legendas premium
-6. Branding
-7. Renderizacao
+1. Transcrição com Whisper
+2. Análise semântica dos trechos
+3. Identificação de possíveis ganchos
+4. Ajuste do loop e da ordem das legendas
+5. Geração de legendas em formato ASS
+6. Aplicação de marca d’água
+7. Renderização com FFmpeg
 
-## Inteligencia de conteudo
+Os trechos podem ser avaliados por sinais como curiosidade, emoção, humor, conflito, suspense e autoridade. A seleção final depende do limite configurado para a estratégia.
 
-Cada trecho recebe classificacao por:
+## Registro de oportunidades
 
-- choque
-- curiosidade
-- emocao
-- humor
-- conflito
-- suspense
-- autoridade
+O arquivo `logs/opportunity_bank.jsonl` mantém registros de vídeos e cortes avaliados, incluindo decisões de aprovação ou rejeição e pontuações previstas. O formato também reserva espaço para associar resultados reais no futuro.
 
-Somente trechos acima do threshold da estrategia sao aprovados.
+## Principais módulos
 
-## Banco de oportunidades
-
-O historico fica em `logs/opportunity_bank.jsonl` com:
-
-- videos aprovados
-- videos rejeitados
-- cortes aprovados
-- scores previstos
-- espaco para desempenho real futuro
-
-## Modulos principais
-
-- `wizard.py`: wizard, estrategia, nichos e fontes dinamicas.
-- `downloader.py`: descoberta, coleta de metadados, viral_score e filtro extremo.
-- `scorer.py`: motor semantico multi-sinal.
-- `analyzer.py`: heatmap, janelas de retencao e classificacao de trechos.
-- `cinema_engine.py`: estrutura local e ranking narrativo para cinema/series.
-- `opportunity_bank.py`: historico de oportunidades e aprendizado futuro.
-- `loop_engine.py`: engenharia de loop e reordenacao de legendas.
-- `subtitle_engine.py`: geracao de legendas ASS premium.
-- `branding.py`: configuracao de marca e watermark.
-- `renderer.py`: renderizacao FFmpeg.
-- `clipper.py`: API de corte com fallback simples.
-- `main.py`: orquestracao V7.
+| Arquivo | Responsabilidade |
+|---|---|
+| `wizard.py` | Configuração do nicho, objetivo e plano de conteúdo |
+| `downloader.py` | Busca de vídeos, coleta de metadados e aplicação de filtros |
+| `scorer.py` | Cálculo de pontuações para vídeos e trechos |
+| `analyzer.py` | Análise de transcrição, momentos e janelas de corte |
+| `cinema_engine.py` | Organização e análise local de filmes e séries |
+| `opportunity_bank.py` | Registro de vídeos e cortes avaliados |
+| `loop_engine.py` | Ajustes para criar transições em loop |
+| `subtitle_engine.py` | Geração de legendas ASS |
+| `branding.py` | Configuração da identidade visual e da marca d’água |
+| `renderer.py` | Renderização dos vídeos com FFmpeg |
+| `clipper.py` | Funções de corte e alternativa simplificada |
+| `main.py` | Coordenação do fluxo principal |
 
 ## Requisitos
 
-- Python 3.10+
-- FFmpeg disponivel no PATH
-- Whisper instalado (`python -m whisper`)
-- yt-dlp
+- Python 3.10 ou superior
+- FFmpeg disponível no `PATH`
+- Whisper instalado e executável por `python -m whisper`
+- `yt-dlp`
 
-Opcional: adicione `logo.png` na raiz do projeto para watermark automatico.
+Para aplicar uma marca d’água automaticamente, coloque um arquivo chamado `logo.png` na pasta principal do projeto.
+
+## Executar
+
+Depois de instalar os requisitos, inicie o programa com:
+
+```bash
+python main.py
+```
+
+Confirme o comando de inicialização e os passos de instalação com a estrutura atual do projeto antes de incluir instruções adicionais.
+
+## Sobre o projeto
+
+O Auto Clipper V7 explora como combinar descoberta de conteúdo, análise de metadados e processamento de vídeo em um fluxo configurável por nicho. É um projeto de portfólio voltado à automação com Python e ferramentas de mídia.
